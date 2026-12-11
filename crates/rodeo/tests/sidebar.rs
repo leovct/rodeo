@@ -266,6 +266,44 @@ rows = [["state_text", "workspace", "$name"]]
 }
 
 #[test]
+fn dotted_labels_with_prefixes_and_hidden_values() {
+    let mut app = app_with(
+        r#"
+[ui.sidebar.agents]
+rows = [
+  ["state_icon", "machine", "workspace", "tab", { token = "$factory.member", rules = [
+    { equals = "operator", hide = true, prefix = "🧭" },
+    { starts_with = "lead-dev", prefix = "🔨 " },
+    { starts_with = "reviewer", prefix = "🔍 " },
+  ] }],
+  ["agent"],
+]
+"#,
+    );
+    app.terminals = hc::Terminals::new(
+        hc::Snapshot {
+            seq: 2,
+            terminals: vec![
+                agent("t1", "blocked", &[("factory.member", "lead-dev-2")]),
+                agent("t2", "working", &[("factory.member", "operator")]),
+                agent("t3", "idle", &[]),
+            ],
+        },
+        &hc::Filter::default(),
+    );
+    app.after_docs();
+    app.relayout();
+    let buf = frame(&mut app);
+    let rows = column(&buf, 26);
+    assert_eq!(rows[18], " ● repo · 🔨  lead-dev-2  │");
+    assert_eq!(buf[(10, 18)].symbol(), "🔨");
+    assert_eq!(buf[(13, 18)].symbol(), "l", "the emoji takes 2 cells");
+    assert_eq!(rows[20], " ● wt · 🧭                │");
+    assert_eq!(rows[22], " ○ notes                 │");
+    assert_eq!(rows[23], "   claude                │");
+}
+
+#[test]
 fn the_sort_toggle_orders_by_priority_and_saves() {
     let mut app = app();
     app.terminals = hc::Terminals::new(

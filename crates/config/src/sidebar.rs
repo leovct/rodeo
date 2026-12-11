@@ -149,6 +149,7 @@ pub struct TokenRule {
     pub ignore_case: bool,
     pub style: TokenStyle,
     pub hide: bool,
+    pub prefix: Option<String>,
 }
 
 impl TokenRule {
@@ -202,6 +203,7 @@ struct RawRule {
     bold: Option<bool>,
     dim: Option<bool>,
     hide: Option<bool>,
+    prefix: Option<String>,
 }
 
 impl<'de> Deserialize<'de> for TokenRule {
@@ -239,6 +241,7 @@ impl<'de> Deserialize<'de> for TokenRule {
                 dim: raw.dim,
             },
             hide: raw.hide == Some(true),
+            prefix: raw.prefix.filter(|prefix| !prefix.is_empty()),
         })
     }
 }
@@ -274,17 +277,25 @@ impl<T> Token<T> {
         }
     }
 
-    pub fn style_for(&self, value: &str) -> Option<TokenStyle> {
+    /// A hiding rule with a prefix still shows its prefix, alone.
+    pub fn display(&self, value: &str) -> Option<(String, TokenStyle)> {
         let number = value
             .parse::<f64>()
             .ok()
             .filter(|number| number.is_finite());
-        for rule in &self.rules {
-            if rule.matches(value, number) {
-                return (!rule.hide).then(|| rule.style.or(self.style));
-            }
-        }
-        Some(self.style)
+        let Some(rule) = self.rules.iter().find(|rule| rule.matches(value, number)) else {
+            return Some((value.to_owned(), self.style));
+        };
+        let text = match (rule.hide, rule.prefix.as_deref()) {
+            (true, None) => return None,
+            (true, Some(prefix)) => prefix.to_owned(),
+            (false, prefix) => format!("{}{value}", prefix.unwrap_or_default()),
+        };
+        Some((text, rule.style.or(self.style)))
+    }
+
+    pub fn style_for(&self, value: &str) -> Option<TokenStyle> {
+        self.display(value).map(|(_, style)| style)
     }
 }
 
@@ -314,7 +325,7 @@ fn token_kind<T: TokenKind>(name: &str) -> Result<T, String> {
     let valid = (1..=32).contains(&custom.len())
         && custom
             .chars()
-            .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-'));
+            .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '.'));
     if !valid {
         return Err(format!("invalid custom sidebar token `{name}`"));
     }

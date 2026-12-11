@@ -59,7 +59,11 @@ fn token_names() {
     rejects(spaces("[[\"agent\"]]"), "unknown sidebar token `agent`");
     rejects(agents("[[\"branch\"]]"), "unknown sidebar token `branch`");
     rejects(agents("[[\"$\"]]"), "invalid custom sidebar token `$`");
-    rejects(agents("[[\"$a.b\"]]"), "invalid custom sidebar token");
+    rejects(agents("[[\"$a/b\"]]"), "invalid custom sidebar token");
+    assert_eq!(
+        agents("[[\"$factory.member\"]]").unwrap()[0][0].kind,
+        AgentToken::Custom("factory.member".into())
+    );
     let long = "x".repeat(33);
     rejects(
         agents(&format!("[[\"${long}\"]]")),
@@ -229,6 +233,36 @@ fn rule_evaluation() {
     assert_eq!(
         unmatched[0][0].style_for("y").unwrap().fg,
         Some(Color::Rgb(1, 1, 1))
+    );
+}
+
+#[test]
+fn rule_prefixes() {
+    let rows = agents(
+        "[[{ token = \"$factory.member\", rules = [{ equals = \"operator\", hide = true, prefix = \"🧭\" }, { starts_with = \"lead-dev\", prefix = \"🔨 \", bold = true }, { equals = \"pm\", prefix = \"\" }, { equals = \"gone\", hide = true }] }]]",
+    )
+    .unwrap();
+    let token = &rows[0][0];
+    let bold = TokenStyle {
+        bold: Some(true),
+        ..TokenStyle::default()
+    };
+    let shown = |text: &str, style| Some((text.to_owned(), style));
+    assert_eq!(token.display("lead-dev-2"), shown("🔨 lead-dev-2", bold));
+    assert_eq!(
+        token.display("operator"),
+        shown("🧭", TokenStyle::default())
+    );
+    assert_eq!(token.display("pm"), shown("pm", TokenStyle::default()));
+    assert_eq!(
+        token.display("reviewer"),
+        shown("reviewer", TokenStyle::default())
+    );
+    assert_eq!(token.display("gone"), None);
+    assert_eq!(token.rules[2].prefix, None, "an empty prefix is none");
+    assert!(
+        agents("[[{ token = \"agent\", rules = [{ prefix = \"x\" }] }]]").is_err(),
+        "a prefix is not a test"
     );
 }
 

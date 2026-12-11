@@ -16,8 +16,8 @@ pub struct Look {
 
 fn styled<T>(token: &Token<T>, value: &str, base: Style) -> Option<Span> {
     token
-        .style_for(value)
-        .map(|s| Span::text(value, s.patch(base)))
+        .display(value)
+        .map(|(text, s)| Span::text(&text, s.patch(base)))
 }
 
 fn icon(state: State, ctx: &Ctx<'_>) -> (&'static str, Style) {
