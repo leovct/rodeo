@@ -251,7 +251,7 @@ pub struct UiConfig {
     pub tab_bar_right_separator: String,
     pub window_title: String,
     pub agent_panel_sort: AgentPanelSort,
-    pub agent_panel_scope: Option<LegacyAgentPanelScope>,
+    pub agent_panel_scope: AgentPanelScope,
     pub status_indicators: StatusIndicators,
     pub sidebar: SidebarConfig,
     pub accent: String,
@@ -288,7 +288,7 @@ impl Default for UiConfig {
             tab_bar_right_separator: " ".into(),
             window_title: DEFAULT_WINDOW_TITLE.into(),
             agent_panel_sort: AgentPanelSort::Spaces,
-            agent_panel_scope: None,
+            agent_panel_scope: AgentPanelScope::All,
             status_indicators: StatusIndicators::Dots,
             sidebar: SidebarConfig::default(),
             accent: "cyan".into(),
@@ -357,10 +357,11 @@ pub enum AgentPanelSort {
     Priority,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
-pub enum LegacyAgentPanelScope {
+pub enum AgentPanelScope {
     Current,
+    #[default]
     All,
 }
 

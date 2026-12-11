@@ -191,6 +191,7 @@ rodeo reads `~/.config/rodeo/config.toml` with Herdr's schema. On first start it
 | `[update]` | dropped | No self-update. Accepted, ignored. |
 | `[keys]` | match | See Key binds. |
 | `[ui]` layout, mouse, cursor, borders, tab bar, title, agent panel, indicators, accent | match | |
+| `ui.agent_panel_scope` | match | Legacy in Herdr, parsed and ignored. rodeo honours it: `current` lists only the selected workspace's agents, `all` (default) every workspace. Agent navigation follows the list. |
 | `ui.sidebar.*` | match | |
 | `ui.toast.*`, `ui.sound.*` | match | |
 | `worktrees.directory` | match | |

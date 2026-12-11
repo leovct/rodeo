@@ -1,3 +1,5 @@
+use config::AgentPanelScope;
+
 use crate::agents::{self, State};
 use crate::machines::{LOCAL_LABEL, Machine, SpaceRef, TabRef};
 use crate::model::{
@@ -22,11 +24,14 @@ impl App {
         let mut spaces = Vec::new();
         let mut panes = Vec::new();
         let mut agents = Vec::new();
+        let all = self.config.ui.agent_panel_scope == AgentPanelScope::All;
         for (index, space) in self.machines.spaces().into_iter().enumerate() {
             let row = self.space_row(index, space, false);
             for tab in space.tabs() {
                 self.pane_rows(tab, &mut panes);
-                self.agent_rows(&row, tab, &mut agents);
+                if all || row.focused {
+                    self.agent_rows(&row, tab, &mut agents);
+                }
             }
             spaces.push(row);
         }
@@ -39,8 +44,11 @@ impl App {
                     space,
                 };
                 let row = self.space_row(index, space, true);
-                for tab in space.tabs() {
-                    self.agent_rows(&row, tab, &mut stale_agents);
+                // A stale space is never the selected one.
+                if all {
+                    for tab in space.tabs() {
+                        self.agent_rows(&row, tab, &mut stale_agents);
+                    }
                 }
                 stale_spaces.push(row);
             }

@@ -638,6 +638,63 @@ fn workspace_steps_follow_the_sidebar_order() {
     assert_eq!(app.space_order(), ["s1", "s2", "s3"]);
 }
 
+fn agent_panes(app: &App) -> Vec<String> {
+    app.snapshot().agents.into_iter().map(|a| a.pane).collect()
+}
+
+fn focused(app: &App) -> Option<String> {
+    app.view.focused_pane(&app.machines)
+}
+
+#[test]
+fn the_current_scope_lists_only_the_selected_workspace() {
+    let mut app = app_with("[ui]\nagent_panel_scope = \"current\"\n");
+    app.focus_space("s1");
+    assert_eq!(agent_panes(&app), ["ps1"]);
+    app.focus_space("s2");
+    assert_eq!(agent_panes(&app), ["ps2"]);
+    app.focus_space("s3");
+    assert_eq!(agent_panes(&app), Vec::<String>::new());
+}
+
+#[test]
+fn the_all_scope_lists_every_workspace() {
+    for config in ["", "[ui]\nagent_panel_scope = \"all\"\n"] {
+        let mut app = app_with(config);
+        for space in ["s1", "s2", "s3"] {
+            app.focus_space(space);
+            assert_eq!(agent_panes(&app), ["ps1", "ps2"], "{config:?} in {space}");
+        }
+    }
+}
+
+#[test]
+fn agent_steps_follow_the_current_scope() {
+    let mut app = app_with("[ui]\nagent_panel_scope = \"current\"\n");
+    app.focus_space("s1");
+    app.run_action(config::Action::NextAgent);
+    assert_eq!(focused(&app).as_deref(), Some("ps1"));
+    app.run_action(config::Action::PreviousAgent);
+    assert_eq!(focused(&app).as_deref(), Some("ps1"));
+    app.run_action(config::Action::FocusAgent(1));
+    assert_eq!(focused(&app).as_deref(), Some("ps1"));
+    app.focus_space("s2");
+    app.run_action(config::Action::FocusAgent(0));
+    assert_eq!(focused(&app).as_deref(), Some("ps2"));
+    assert_eq!(app.view.space.as_deref(), Some("s2"));
+}
+
+#[test]
+fn agent_steps_cross_workspaces_in_the_all_scope() {
+    let mut app = app();
+    app.focus_space("s1");
+    app.run_action(config::Action::NextAgent);
+    assert_eq!(focused(&app).as_deref(), Some("ps2"));
+    assert_eq!(app.view.space.as_deref(), Some("s2"));
+    app.run_action(config::Action::FocusAgent(0));
+    assert_eq!(focused(&app).as_deref(), Some("ps1"));
+}
+
 #[test]
 fn a_picked_machine_gives_way_to_local_clicks() {
     let mut app = app();

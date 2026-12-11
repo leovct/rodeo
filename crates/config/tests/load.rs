@@ -1,8 +1,8 @@
 use std::path::Path;
 
 use config::{
-    AgentPanelSort, Config, Loaded, PaneBorders, ReloadStatus, ToastDelivery, check, strip_bom,
-    summary,
+    AgentPanelScope, AgentPanelSort, Config, Loaded, PaneBorders, ReloadStatus, ToastDelivery,
+    check, strip_bom, summary,
 };
 
 fn dir() -> &'static Path {
@@ -128,9 +128,25 @@ fn hard_errors_drop_everything() {
 }
 
 #[test]
+fn agent_panel_scope_parses() {
+    for (text, scope) in [
+        ("", AgentPanelScope::All),
+        ("[ui]\nagent_panel_scope = \"all\"\n", AgentPanelScope::All),
+        (
+            "[ui]\nagent_panel_scope = \"current\"\n",
+            AgentPanelScope::Current,
+        ),
+    ] {
+        let loaded = parse(text);
+        assert!(loaded.diagnostics.is_empty(), "{:?}", loaded.diagnostics);
+        assert_eq!(loaded.config.ui.agent_panel_scope, scope, "{text:?}");
+    }
+}
+
+#[test]
 fn legacy_values_still_parse() {
     let config = parse(
-        "[ui]\npane_borders = false\nagent_panel_sort = \"workspaces\"\nagent_panel_scope = \"all\"\n\
+        "[ui]\npane_borders = false\nagent_panel_sort = \"workspaces\"\n\
          [ui.toast]\nenabled = true\ndelivery = \"system\"\n\
          [keys]\nfullscreen = \"prefix+f\"\n\
          [advanced]\nscrollback_lines = 5\n",

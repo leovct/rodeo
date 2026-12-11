@@ -1,10 +1,10 @@
 use std::path::Path;
 
 use config::{
-    Action, AgentPanelSort, AgentSound, AgentToken, ClipboardToastPosition, Config, CursorShape,
-    HostCursor, Indexed, NewCwd, PaneBorders, ShellMode, SidebarCollapsedMode, SpaceToken,
-    StatusIndicators, TabBarPosition, ToastDelivery, ToastPosition, Token, UpdateChannel,
-    binding_fields, default_binding, default_config_text,
+    Action, AgentPanelScope, AgentPanelSort, AgentSound, AgentToken, ClipboardToastPosition,
+    Config, CursorShape, HostCursor, Indexed, NewCwd, PaneBorders, ShellMode, SidebarCollapsedMode,
+    SpaceToken, StatusIndicators, TabBarPosition, ToastDelivery, ToastPosition, Token,
+    UpdateChannel, binding_fields, default_binding, default_config_text,
 };
 
 #[test]
@@ -88,7 +88,7 @@ fn ui_section() {
     assert_eq!(ui.tab_bar_right_separator, " ");
     assert_eq!(ui.window_title, "{hostname}: {workspace}");
     assert_eq!(ui.agent_panel_sort, AgentPanelSort::Spaces);
-    assert_eq!(ui.agent_panel_scope, None);
+    assert_eq!(ui.agent_panel_scope, AgentPanelScope::All);
     assert_eq!(ui.status_indicators, StatusIndicators::Dots);
     assert_eq!(ui.accent, "cyan");
     assert_eq!(ui.sidebar_bounds(), Some((18, 36)));

@@ -257,6 +257,10 @@
 # Order of the agent list: "spaces" or "priority".
 # agent_panel_sort = "spaces"
 
+# Agents in the agent list: "all" for every workspace, or "current" for the
+# selected workspace only.
+# agent_panel_scope = "all"
+
 # Agent state marks: "dots" or "symbols".
 # status_indicators = "dots"
 
