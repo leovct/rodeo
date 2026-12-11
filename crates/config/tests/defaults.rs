@@ -135,6 +135,7 @@ fn sidebar_rows() {
         sidebar.agents.rows_by_agent
     );
     assert_eq!(sidebar.agents.row_gap, 0);
+    assert!(!sidebar.agents.row_divider);
     assert_eq!(
         sidebar.spaces.rows,
         vec![
@@ -149,6 +150,7 @@ fn sidebar_rows() {
         ]
     );
     assert_eq!(sidebar.spaces.row_gap, 0);
+    assert!(!sidebar.spaces.row_divider);
 }
 
 #[test]

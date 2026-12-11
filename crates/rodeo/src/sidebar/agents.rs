@@ -55,7 +55,8 @@ fn list(buf: &mut Buffer, area: Rect, ctx: &Ctx<'_>, hits: &mut Hits) {
         .iter()
         .map(|(_, lines)| u16::try_from(lines.len()).unwrap_or(u16::MAX).max(1))
         .collect();
-    let gap = ctx.config.ui.sidebar.agents.row_gap;
+    let config = &ctx.config.ui.sidebar.agents;
+    let gap = super::row_gap(config.row_gap, config.row_divider);
     let gaps: Vec<u16> = (0..rows.len())
         .map(|i| if i + 1 < rows.len() { gap } else { 0 })
         .collect();
@@ -77,6 +78,10 @@ fn list(buf: &mut Buffer, area: Rect, ctx: &Ctx<'_>, hits: &mut Hits) {
             machine: ctx.machine_name(&agent.machine),
             stale: agent.stale,
         });
+        if config.row_divider {
+            let gap = Rect::new(body.x, y + height, width, gaps[i]);
+            super::row_divider(buf, gap, body.bottom(), ctx.palette);
+        }
         y += height + gaps[i];
     }
     if bar {

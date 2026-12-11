@@ -490,6 +490,24 @@ pub fn put(buf: &mut Buffer, x: u16, y: u16, width: u16, text: &str, style: Styl
     buf.set_stringn(x, y, text, usize::from(width), style).0
 }
 
+/// The rows between two list rows: a divider needs at least one.
+pub fn row_gap(gap: u16, divider: bool) -> u16 {
+    if divider { gap.max(1) } else { gap }
+}
+
+/// A `─` line over four fifths of the gap's width, centred, in its middle row,
+/// unless that row falls at or below `bottom`.
+pub fn row_divider(buf: &mut Buffer, gap: Rect, bottom: u16, palette: &Palette) {
+    let row = gap.y + gap.height.saturating_sub(1) / 2;
+    if gap.height == 0 || row >= bottom {
+        return;
+    }
+    let len = gap.width * 4 / 5;
+    let line = "─".repeat(usize::from(len));
+    let style = Style::new().fg(palette.surface_dim);
+    put(buf, gap.x + (gap.width - len) / 2, row, len, &line, style);
+}
+
 pub fn put_right(buf: &mut Buffer, area: Rect, y: u16, text: &str, style: Style) -> Rect {
     let width = crate::text::width(text).min(area.width);
     let x = area.right() - width;

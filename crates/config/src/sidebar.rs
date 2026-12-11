@@ -436,6 +436,7 @@ pub struct AgentsSidebar {
     #[serde(deserialize_with = "rows_by_agent")]
     pub rows_by_agent: BTreeMap<String, Rows<AgentToken>>,
     pub row_gap: u16,
+    pub row_divider: bool,
 }
 
 impl AgentsSidebar {
@@ -460,6 +461,7 @@ impl Default for AgentsSidebar {
             ],
             rows_by_agent: BTreeMap::new(),
             row_gap: 0,
+            row_divider: false,
         }
     }
 }
@@ -470,6 +472,7 @@ pub struct SpacesSidebar {
     #[serde(deserialize_with = "rows")]
     pub rows: Rows<SpaceToken>,
     pub row_gap: u16,
+    pub row_divider: bool,
 }
 
 impl Default for SpacesSidebar {
@@ -486,6 +489,7 @@ impl Default for SpacesSidebar {
                 ],
             ],
             row_gap: 0,
+            row_divider: false,
         }
     }
 }

@@ -75,7 +75,8 @@ fn measure(list: &List<'_>, room: u16, ctx: &Ctx<'_>) -> (Vec<u16>, Vec<u16>) {
             }
         })
         .collect();
-    let gap = ctx.config.ui.sidebar.spaces.row_gap;
+    let config = &ctx.config.ui.sidebar.spaces;
+    let gap = super::row_gap(config.row_gap, config.row_divider);
     let gaps = list
         .rows
         .iter()
@@ -159,6 +160,10 @@ pub fn render(buf: &mut Buffer, area: Rect, list: &List<'_>, ctx: &Ctx<'_>, hits
                 hits.spaces[n].group = paint(buf, rect, group, *pos, is_dragged, list.nested, ctx);
                 n += 1;
             }
+        }
+        if ctx.config.ui.sidebar.spaces.row_divider {
+            let gap = Rect::new(rect.x, rect.bottom(), rect.width, gaps[i]);
+            super::row_divider(buf, gap, body.bottom(), ctx.palette);
         }
     }
     if let Some(press) = ctx

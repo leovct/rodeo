@@ -1102,3 +1102,71 @@ fn a_machine_still_loading_its_doc_is_not_ready() {
         " new · Local         menu│"
     );
 }
+
+fn assert_divider(app: &App, buf: &Buffer, y: u16) {
+    let rows = column(buf, 26);
+    assert_eq!(rows[usize::from(y)], format!("  {}   │", "─".repeat(20)));
+    for x in 2..22 {
+        assert_eq!(buf[(x, y)].fg, app.palette.surface_dim, "x {x}");
+    }
+}
+
+#[test]
+fn agent_row_dividers() {
+    let mut app = app_with("[ui.sidebar.agents]\nrow_divider = true\n");
+    let buf = frame(&mut app);
+    let rows = column(&buf, 26);
+    assert_eq!(rows[19], "   claude                │");
+    assert_divider(&app, &buf, 20);
+    assert_eq!(rows[21], " ● wt                    │");
+    assert_eq!(rows[22], "   claude                │");
+    assert_eq!(
+        rows[23], "                         │",
+        "no line after the last row"
+    );
+    assert_eq!(
+        rows[5], " · notes                 │",
+        "spaces keep no divider"
+    );
+
+    let mut app = app_with("[ui.sidebar.agents]\nrow_divider = true\nrow_gap = 3\n");
+    let buf = frame(&mut app);
+    let rows = column(&buf, 26);
+    assert_eq!(rows[20], "                         │");
+    assert_divider(&app, &buf, 21);
+    assert_eq!(rows[22], "                         │");
+    assert_eq!(rows[23], " ● wt                    │");
+}
+
+#[test]
+fn space_row_dividers() {
+    let mut app = app_with("[ui.sidebar.spaces]\nrow_divider = true\n");
+    add_remote(&mut app, "connected", None);
+    let buf = frame(&mut app);
+    let rows = column(&buf, 26);
+    assert_eq!(rows[2], " ▾ Local ────────────────│");
+    assert_eq!(
+        rows[3], "   ● repo               ▾│",
+        "none under a machine row"
+    );
+    assert_eq!(rows[4], "     main ↑2 ↓1          │");
+    assert_eq!(
+        rows[5], "     └─ ● feat           │",
+        "none inside a worktree group"
+    );
+    assert_divider(&app, &buf, 6);
+    assert_eq!(rows[7], "   · notes               │");
+    assert!(
+        rows[8].starts_with(" ▾ box"),
+        "none after a machine's last row"
+    );
+    assert_eq!(rows[9], "   · api                 │");
+    assert_eq!(
+        rows[10], "                         │",
+        "none after the last row"
+    );
+    assert_eq!(
+        rows[21], "   claude                │",
+        "agents keep no divider"
+    );
+}
