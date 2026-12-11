@@ -1105,8 +1105,8 @@ fn a_machine_still_loading_its_doc_is_not_ready() {
 
 fn assert_divider(app: &App, buf: &Buffer, y: u16) {
     let rows = column(buf, 26);
-    assert_eq!(rows[usize::from(y)], format!("  {}   │", "─".repeat(20)));
-    for x in 2..22 {
+    assert_eq!(rows[usize::from(y)], format!(" {}  │", "─".repeat(22)));
+    for x in 1..23 {
         assert_eq!(buf[(x, y)].fg, app.palette.surface_dim, "x {x}");
     }
 }

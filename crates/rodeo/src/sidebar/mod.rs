@@ -495,14 +495,14 @@ pub fn row_gap(gap: u16, divider: bool) -> u16 {
     if divider { gap.max(1) } else { gap }
 }
 
-/// A `─` line over four fifths of the gap's width, centred, in its middle row,
+/// A `─` line over nine tenths of the gap's width, centred, in its middle row,
 /// unless that row falls at or below `bottom`.
 pub fn row_divider(buf: &mut Buffer, gap: Rect, bottom: u16, palette: &Palette) {
     let row = gap.y + gap.height.saturating_sub(1) / 2;
     if gap.height == 0 || row >= bottom {
         return;
     }
-    let len = gap.width * 4 / 5;
+    let len = gap.width * 9 / 10;
     let line = "─".repeat(usize::from(len));
     let style = Style::new().fg(palette.surface_dim);
     put(buf, gap.x + (gap.width - len) / 2, row, len, &line, style);
