@@ -17,7 +17,7 @@ pub struct Look {
 fn styled<T>(token: &Token<T>, value: &str, base: Style) -> Option<Span> {
     token
         .display(value)
-        .map(|(text, s)| Span::text(&text, s.patch(base)))
+        .map(|(text, s)| Span::text(&text, s.patch(base)).with_sep(token.sep.as_deref()))
 }
 
 fn icon(state: State, ctx: &Ctx<'_>) -> (&'static str, Style) {
@@ -47,7 +47,7 @@ pub fn space_lines(
         match &token.kind {
             SpaceToken::StateIcon => {
                 let (glyph, style) = icon(state, ctx);
-                Some(Span::icon(glyph, token.style.patch(style)))
+                Some(Span::icon(glyph, token.style.patch(style)).with_sep(token.sep.as_deref()))
             }
             SpaceToken::StateText => styled(token, state.text(), Style::new().fg(state.color(p))),
             SpaceToken::Workspace => styled(token, label, workspace),
@@ -86,7 +86,7 @@ fn git(space: &SpaceRow, token: &Token<SpaceToken>, ctx: &Ctx<'_>) -> Span {
     if space.behind > 0 {
         parts.push((format!("↓{}", space.behind), pick(p.red)));
     }
-    Span::git(parts)
+    Span::git(parts).with_sep(token.sep.as_deref())
 }
 
 pub fn draw_space(
@@ -134,7 +134,9 @@ fn agent_span(token: &Token<AgentToken>, agent: &AgentRow, ctx: &Ctx<'_>) -> Opt
     let (value, base) = match &token.kind {
         AgentToken::StateIcon => {
             let (glyph, style) = icon(agent.state, ctx);
-            return Some(Span::icon(glyph, token.style.patch(style)));
+            return Some(
+                Span::icon(glyph, token.style.patch(style)).with_sep(token.sep.as_deref()),
+            );
         }
         AgentToken::StateText => {
             let text = if agent.state == State::Unknown {

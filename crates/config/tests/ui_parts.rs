@@ -267,6 +267,20 @@ fn rule_prefixes() {
 }
 
 #[test]
+fn token_seps() {
+    let rows = agents(
+        "[[\"agent\", { token = \"$factory.model\", sep = \" - \" }, { token = \"$factory.member\", sep = \"\" }]]",
+    )
+    .unwrap();
+    let seps: Vec<_> = rows[0].iter().map(|token| token.sep.as_deref()).collect();
+    assert_eq!(seps, [None, Some(" - "), Some("")], "an empty sep is kept");
+    rejects(
+        agents("[[{ token = \"agent\", sep = 1 }]]"),
+        "config parse error",
+    );
+}
+
+#[test]
 fn style_patch() {
     let style = Style::default()
         .fg(Color::Blue)

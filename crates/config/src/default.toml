@@ -269,6 +269,8 @@
 
 # What each sidebar row shows. A token is a name, or a table such as
 # { token = "branch", fg = "#a6e3a1", bold = true, dim = false, rules = [...] }.
+# sep = "text" replaces the separator drawn before the token (" · ", or " "
+# after an icon); sep = "" joins it to the token before.
 # A rule has one test (equals, contains, starts_with, gt, lt), and can set
 # ignore_case, fg, bold, dim, hide = true, or prefix = "text" to show before the
 # value (with hide, the prefix alone). The first rule that matches is used.

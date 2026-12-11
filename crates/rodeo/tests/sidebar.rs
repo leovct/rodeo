@@ -304,6 +304,58 @@ rows = [
 }
 
 #[test]
+fn token_seps_join_a_factory_member_line() {
+    let mut app = app_with(
+        r#"
+[ui]
+sidebar_width = 36
+
+[ui.sidebar.agents]
+rows = [
+  ["state_icon", "workspace"],
+  [{ token = "$factory.member", rules = [
+    { equals = "operator", hide = true, prefix = "🧭" },
+    { starts_with = "lead-dev", prefix = "🔨 " },
+  ] },
+  { token = "agent", sep = " (" },
+  { token = "$factory.model", sep = " - ", rules = [
+    { equals = "claude-opus-5-5", hide = true, prefix = "opus 5.5" },
+  ] },
+  { token = "$factory.member", sep = "", rules = [{ contains = "", hide = true, prefix = ")" }] }],
+]
+"#,
+    );
+    app.terminals = hc::Terminals::new(
+        hc::Snapshot {
+            seq: 2,
+            terminals: vec![
+                agent(
+                    "t1",
+                    "blocked",
+                    &[
+                        ("factory.member", "lead-dev"),
+                        ("factory.model", "claude-opus-5-5"),
+                    ],
+                ),
+                agent("t2", "working", &[("factory.member", "operator")]),
+                agent("t3", "idle", &[]),
+            ],
+        },
+        &hc::Filter::default(),
+    );
+    app.after_docs();
+    app.relayout();
+    let buf = frame(&mut app);
+    let rows: Vec<String> = column(&buf, 35)
+        .iter()
+        .map(|row| row.trim_end().to_owned())
+        .collect();
+    assert_eq!(rows[19], "   🔨  lead-dev (claude - opus 5.5)");
+    assert_eq!(rows[21], "   🧭  (claude)");
+    assert_eq!(rows[23], "   claude", "no factory labels, no parentheses");
+}
+
+#[test]
 fn the_sort_toggle_orders_by_priority_and_saves() {
     let mut app = app();
     app.terminals = hc::Terminals::new(

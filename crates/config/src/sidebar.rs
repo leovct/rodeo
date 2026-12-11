@@ -266,6 +266,7 @@ pub struct Token<T> {
     pub kind: T,
     pub style: TokenStyle,
     pub rules: Vec<TokenRule>,
+    pub sep: Option<String>,
 }
 
 impl<T> Token<T> {
@@ -274,6 +275,7 @@ impl<T> Token<T> {
             kind,
             style: TokenStyle::default(),
             rules: Vec::new(),
+            sep: None,
         }
     }
 
@@ -311,6 +313,8 @@ struct RawStyledToken {
     dim: Option<bool>,
     #[serde(default)]
     rules: Vec<TokenRule>,
+    #[serde(default)]
+    sep: Option<String>,
 }
 
 fn token_kind<T: TokenKind>(name: &str) -> Result<T, String> {
@@ -350,6 +354,7 @@ impl<T: TokenKind> Token<T> {
                 dim: raw.dim,
             },
             rules: raw.rules,
+            sep: raw.sep,
         })
     }
 }

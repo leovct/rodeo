@@ -15,6 +15,7 @@ pub enum Kind {
 pub struct Span {
     pub kind: Kind,
     pub parts: Vec<(String, Style)>,
+    pub sep: Option<String>,
 }
 
 impl Span {
@@ -22,6 +23,7 @@ impl Span {
         Self {
             kind: Kind::Icon,
             parts: vec![(text.to_owned(), style)],
+            sep: None,
         }
     }
 
@@ -29,6 +31,7 @@ impl Span {
         Self {
             kind: Kind::Git,
             parts,
+            sep: None,
         }
     }
 
@@ -36,7 +39,14 @@ impl Span {
         Self {
             kind: Kind::Text,
             parts: vec![(text.to_owned(), style)],
+            sep: None,
         }
+    }
+
+    #[must_use]
+    pub fn with_sep(mut self, sep: Option<&str>) -> Self {
+        self.sep = sep.map(str::to_owned);
+        self
     }
 
     fn width(&self) -> usize {
@@ -60,8 +70,10 @@ impl Span {
     }
 }
 
-fn separator(before: Kind, after: Kind) -> &'static str {
-    if before == Kind::Icon || after == Kind::Git {
+fn separator<'a>(before: &Span, after: &'a Span) -> &'a str {
+    if let Some(sep) = &after.sep {
+        sep
+    } else if before.kind == Kind::Icon || after.kind == Kind::Git {
         " "
     } else {
         " · "
@@ -71,7 +83,7 @@ fn separator(before: Kind, after: Kind) -> &'static str {
 fn separators(spans: &[Span], shown: &[usize]) -> usize {
     shown
         .windows(2)
-        .map(|w| separator(spans[w[0]].kind, spans[w[1]].kind).width())
+        .map(|w| separator(&spans[w[0]], &spans[w[1]]).width())
         .sum()
 }
 
@@ -133,8 +145,10 @@ pub fn fit(spans: &[Span], width: u16, sep_style: Style) -> Vec<(String, Style)>
     let mut out = Vec::new();
     for (n, &i) in shown.iter().enumerate() {
         if n > 0 {
-            let before = spans[shown[n - 1]].kind;
-            out.push((separator(before, spans[i].kind).to_owned(), sep_style));
+            let sep = separator(&spans[shown[n - 1]], &spans[i]);
+            if !sep.is_empty() {
+                out.push((sep.to_owned(), sep_style));
+            }
         }
         match spans[i].kind {
             Kind::Text => {
@@ -195,5 +209,24 @@ mod tests {
         let spans = vec![Span::text("aaaaaa", style), Span::text("bbbbbb", style)];
         assert_eq!(joined(&fit(&spans, 11, style)), "aaa… · bbb…");
         assert_eq!(joined(&fit(&spans, 15, style)), "aaaaaa · bbbbbb");
+    }
+
+    #[test]
+    fn a_span_sep_replaces_the_default_separator() {
+        let style = Style::new();
+        let spans = vec![
+            Span::icon("●", style),
+            Span::text("member", style).with_sep(Some(" [")),
+            Span::text("agent", style).with_sep(Some("")),
+            Span::text("]", style).with_sep(Some("")),
+        ];
+        assert_eq!(joined(&fit(&spans, 30, style)), "● [memberagent]");
+        assert_eq!(joined(&fit(&spans, 12, style)), "● [mem…age…]");
+        let first = vec![Span::text("agent", style).with_sep(Some(" ("))];
+        assert_eq!(
+            joined(&fit(&first, 30, style)),
+            "agent",
+            "the first span draws no separator"
+        );
     }
 }
