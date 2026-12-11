@@ -3,7 +3,7 @@
 What this fork changes against its upstream, and why: our commits not in upstream (`git log --oneline --no-merges upstream/main..main`), grouped by change. Any change to the fork updates this file in the same session.
 
 - Upstream: https://github.com/lukeed/rodeo (`main`).
-- Fork: https://github.com/leovct/rodeo (`main`), cloned at `~/Documents/external/ai/rodeo`.
+- Fork: https://github.com/leovct/rodeo (`main`).
 
 tldr: rodeo is the terminal UI for herdr-core (`hc`) that I use to watch and drive agents. The fork scopes the agents panel to the current workspace and makes the sidebar able to show the factory's hc labels (`factory.member`) cleanly. All changes are opt-in config keys; defaults match upstream.
 
